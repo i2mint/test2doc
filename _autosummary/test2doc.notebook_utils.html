@@ -124,14 +124,14 @@
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">cells_with_largest_output</span></code>(notebook[, n, ...])</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">clear_outputs_of_cell_ids</span></code>(notebook, cell_ids)</p></td>
-<td><p></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test2doc.notebook_utils.clear_outputs_of_cell_ids" title="test2doc.notebook_utils.clear_outputs_of_cell_ids"><code class="xref py py-obj docutils literal notranslate"><span class="pre">clear_outputs_of_cell_ids</span></code></a>(notebook, cell_ids)</p></td>
+<td><p>Empty the outputs of the cells whose id is in <code class="docutils literal notranslate"><span class="pre">cell_ids</span></code>; <code class="docutils literal notranslate"><span class="pre">notebook</span></code> is a dict (changed in place) or a path to load.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">clear_outputs_of_largest_output_cells</span></code>(notebook)</p></td>
-<td><p></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test2doc.notebook_utils.clear_outputs_of_largest_output_cells" title="test2doc.notebook_utils.clear_outputs_of_largest_output_cells"><code class="xref py py-obj docutils literal notranslate"><span class="pre">clear_outputs_of_largest_output_cells</span></code></a>(notebook)</p></td>
+<td><p>Empty the outputs of the <code class="docutils literal notranslate"><span class="pre">n</span></code> cells with the largest outputs; <code class="docutils literal notranslate"><span class="pre">notebook</span></code> is a dict (changed in place) or a path, loaded once.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_notebook_dict</span></code>(notebook)</p></td>
-<td><p></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test2doc.notebook_utils.ensure_notebook_dict" title="test2doc.notebook_utils.ensure_notebook_dict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_notebook_dict</span></code></a>(notebook)</p></td>
+<td><p>The notebook as a dict: loaded from a path (<code class="docutils literal notranslate"><span class="pre">str</span></code> or <code class="docutils literal notranslate"><span class="pre">Path</span></code>), or as given.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#test2doc.notebook_utils.get_output_size" title="test2doc.notebook_utils.get_output_size"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_output_size</span></code></a>(cell)</p></td>
 <td><p>Return total size of cell outputs in characters.</p></td>
@@ -141,6 +141,23 @@
 </tr>
 </tbody>
 </table>
+<dl class="py function">
+<dt class="sig sig-object py" id="test2doc.notebook_utils.clear_outputs_of_cell_ids">
+<span class="sig-prename descclassname"><span class="pre">test2doc.notebook_utils.</span></span><span class="sig-name descname"><span class="pre">clear_outputs_of_cell_ids</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">notebook</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_ids</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/test2doc/notebook_utils.html#clear_outputs_of_cell_ids"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#test2doc.notebook_utils.clear_outputs_of_cell_ids" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#test2doc.notebook_utils.clear_outputs_of_cell_ids'">¶</a></dt>
+<dd><p>Empty the outputs of the cells whose id is in <code class="docutils literal notranslate"><span class="pre">cell_ids</span></code>; <code class="docutils literal notranslate"><span class="pre">notebook</span></code> is a
+dict (changed in place) or a path to load.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="test2doc.notebook_utils.clear_outputs_of_largest_output_cells">
+<span class="sig-prename descclassname"><span class="pre">test2doc.notebook_utils.</span></span><span class="sig-name descname"><span class="pre">clear_outputs_of_largest_output_cells</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">notebook</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">egress</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">&lt;lambda&gt;&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/test2doc/notebook_utils.html#clear_outputs_of_largest_output_cells"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#test2doc.notebook_utils.clear_outputs_of_largest_output_cells" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#test2doc.notebook_utils.clear_outputs_of_largest_output_cells'">¶</a></dt>
+<dd><p>Empty the outputs of the <code class="docutils literal notranslate"><span class="pre">n</span></code> cells with the largest outputs; <code class="docutils literal notranslate"><span class="pre">notebook</span></code> is
+a dict (changed in place) or a path, loaded once.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="test2doc.notebook_utils.ensure_notebook_dict">
+<span class="sig-prename descclassname"><span class="pre">test2doc.notebook_utils.</span></span><span class="sig-name descname"><span class="pre">ensure_notebook_dict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">notebook</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/test2doc/notebook_utils.html#ensure_notebook_dict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#test2doc.notebook_utils.ensure_notebook_dict" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#test2doc.notebook_utils.ensure_notebook_dict'">¶</a></dt>
+<dd><p>The notebook as a dict: loaded from a path (<code class="docutils literal notranslate"><span class="pre">str</span></code> or <code class="docutils literal notranslate"><span class="pre">Path</span></code>), or as given.</p>
+</dd></dl>
 <dl class="py function">
 <dt class="sig sig-object py" id="test2doc.notebook_utils.get_output_size">
 <span class="sig-prename descclassname"><span class="pre">test2doc.notebook_utils.</span></span><span class="sig-name descname"><span class="pre">get_output_size</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cell</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/test2doc/notebook_utils.html#get_output_size"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#test2doc.notebook_utils.get_output_size" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#test2doc.notebook_utils.get_output_size'">¶</a></dt>
@@ -175,6 +192,9 @@
 </div></div><aside class="hidden text-sm xl:block" id="right-sidebar">
 <div class="sticky top-16 -mt-10 max-h-[calc(100vh-5rem)] h-full overflow-y-auto pt-6 space-y-2"><p class="font-medium">On this page</p>
 <ul>
+<li><a :data-current="activeSection === '#test2doc.notebook_utils.clear_outputs_of_cell_ids'" class="reference internal" href="#test2doc.notebook_utils.clear_outputs_of_cell_ids"><code class="docutils literal notranslate"><span class="pre">clear_outputs_of_cell_ids()</span></code></a></li>
+<li><a :data-current="activeSection === '#test2doc.notebook_utils.clear_outputs_of_largest_output_cells'" class="reference internal" href="#test2doc.notebook_utils.clear_outputs_of_largest_output_cells"><code class="docutils literal notranslate"><span class="pre">clear_outputs_of_largest_output_cells()</span></code></a></li>
+<li><a :data-current="activeSection === '#test2doc.notebook_utils.ensure_notebook_dict'" class="reference internal" href="#test2doc.notebook_utils.ensure_notebook_dict"><code class="docutils literal notranslate"><span class="pre">ensure_notebook_dict()</span></code></a></li>
 <li><a :data-current="activeSection === '#test2doc.notebook_utils.get_output_size'" class="reference internal" href="#test2doc.notebook_utils.get_output_size"><code class="docutils literal notranslate"><span class="pre">get_output_size()</span></code></a></li>
 <li><a :data-current="activeSection === '#test2doc.notebook_utils.sort_notebook_cells'" class="reference internal" href="#test2doc.notebook_utils.sort_notebook_cells"><code class="docutils literal notranslate"><span class="pre">sort_notebook_cells()</span></code></a></li>
 </ul>
@@ -190,7 +210,7 @@
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=282f96c0"></script>
+<script src="../_static/documentation_options.js?v=1fd71caa"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -11,7 +11,7 @@
 - [test2doc.doctest_utils](_autosummary/test2doc.doctest_utils.html.md): Doctest utils
 - [test2doc.misc](_autosummary/test2doc.misc.html.md): Miscellaneous functions for test2doc.
 - [test2doc.notebook_utils](_autosummary/test2doc.notebook_utils.html.md): Utils for jupyter (ipython) notebooks.
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 16:12 UTC from commit 06548bd on branch master, for test2...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 16:33 UTC from commit 6878258 on branch master, for test2...
 
 ## Optional
 

@@ -4,13 +4,27 @@ Utils for jupyter (ipython) notebooks.
 
 ### Functions
 
-| `cells_with_largest_output`(notebook[, n, ...])                                                |                                                                         |
-|------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| `clear_outputs_of_cell_ids`(notebook, cell_ids)                                                |                                                                         |
-| `clear_outputs_of_largest_output_cells`(notebook)                                              |                                                                         |
-| `ensure_notebook_dict`(notebook)                                                               |                                                                         |
-| [`get_output_size`](#test2doc.notebook_utils.get_output_size)(cell)                         | Return total size of cell outputs in characters.                        |
-| [`sort_notebook_cells`](#test2doc.notebook_utils.sort_notebook_cells)(notebook, \*[, key, ...]) | Sort notebook cells by rank computed by key function (applied to cells) |
+| `cells_with_largest_output`(notebook[, n, ...])                                                  |                                                                                                                              |
+|--------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------|
+| [`clear_outputs_of_cell_ids`](#test2doc.notebook_utils.clear_outputs_of_cell_ids)(notebook, cell_ids)   | Empty the outputs of the cells whose id is in `cell_ids`; `notebook` is a dict (changed in place) or a path to load.         |
+| [`clear_outputs_of_largest_output_cells`](#test2doc.notebook_utils.clear_outputs_of_largest_output_cells)(notebook) | Empty the outputs of the `n` cells with the largest outputs; `notebook` is a dict (changed in place) or a path, loaded once. |
+| [`ensure_notebook_dict`](#test2doc.notebook_utils.ensure_notebook_dict)(notebook)                  | The notebook as a dict: loaded from a path (`str` or `Path`), or as given.                                                   |
+| [`get_output_size`](#test2doc.notebook_utils.get_output_size)(cell)                           | Return total size of cell outputs in characters.                                                                             |
+| [`sort_notebook_cells`](#test2doc.notebook_utils.sort_notebook_cells)(notebook, \*[, key, ...])   | Sort notebook cells by rank computed by key function (applied to cells)                                                      |
+
+### test2doc.notebook_utils.clear_outputs_of_cell_ids(notebook, cell_ids)
+
+Empty the outputs of the cells whose id is in `cell_ids`; `notebook` is a
+dict (changed in place) or a path to load.
+
+### test2doc.notebook_utils.clear_outputs_of_largest_output_cells(notebook, n=5, egress=<function <lambda>>)
+
+Empty the outputs of the `n` cells with the largest outputs; `notebook` is
+a dict (changed in place) or a path, loaded once.
+
+### test2doc.notebook_utils.ensure_notebook_dict(notebook)
+
+The notebook as a dict: loaded from a path (`str` or `Path`), or as given.
 
 ### test2doc.notebook_utils.get_output_size(cell)
 

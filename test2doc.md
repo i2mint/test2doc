@@ -1,4 +1,4 @@
-> built 2026-12-23 16:12 UTC from 06548bd (master) · test2doc 0.0.5. Details: build_info.json
+> built 2026-12-23 16:33 UTC from 6878258 (master) · test2doc 0.0.6. Details: build_info.json
 
 # index.html.md
 
@@ -238,13 +238,27 @@ Utils for jupyter (ipython) notebooks.
 
 ### Functions
 
-| `cells_with_largest_output`(notebook[, n, ...])                                                |                                                                         |
-|------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| `clear_outputs_of_cell_ids`(notebook, cell_ids)                                                |                                                                         |
-| `clear_outputs_of_largest_output_cells`(notebook)                                              |                                                                         |
-| `ensure_notebook_dict`(notebook)                                                               |                                                                         |
-| [`get_output_size`](_autosummary/test2doc.notebook_utils.html.md#test2doc.notebook_utils.get_output_size)(cell)                         | Return total size of cell outputs in characters.                        |
-| [`sort_notebook_cells`](_autosummary/test2doc.notebook_utils.html.md#test2doc.notebook_utils.sort_notebook_cells)(notebook, \*[, key, ...]) | Sort notebook cells by rank computed by key function (applied to cells) |
+| `cells_with_largest_output`(notebook[, n, ...])                                                  |                                                                                                                              |
+|--------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------|
+| [`clear_outputs_of_cell_ids`](_autosummary/test2doc.notebook_utils.html.md#test2doc.notebook_utils.clear_outputs_of_cell_ids)(notebook, cell_ids)   | Empty the outputs of the cells whose id is in `cell_ids`; `notebook` is a dict (changed in place) or a path to load.         |
+| [`clear_outputs_of_largest_output_cells`](_autosummary/test2doc.notebook_utils.html.md#test2doc.notebook_utils.clear_outputs_of_largest_output_cells)(notebook) | Empty the outputs of the `n` cells with the largest outputs; `notebook` is a dict (changed in place) or a path, loaded once. |
+| [`ensure_notebook_dict`](_autosummary/test2doc.notebook_utils.html.md#test2doc.notebook_utils.ensure_notebook_dict)(notebook)                  | The notebook as a dict: loaded from a path (`str` or `Path`), or as given.                                                   |
+| [`get_output_size`](_autosummary/test2doc.notebook_utils.html.md#test2doc.notebook_utils.get_output_size)(cell)                           | Return total size of cell outputs in characters.                                                                             |
+| [`sort_notebook_cells`](_autosummary/test2doc.notebook_utils.html.md#test2doc.notebook_utils.sort_notebook_cells)(notebook, \*[, key, ...])   | Sort notebook cells by rank computed by key function (applied to cells)                                                      |
+
+### test2doc.notebook_utils.clear_outputs_of_cell_ids(notebook, cell_ids)
+
+Empty the outputs of the cells whose id is in `cell_ids`; `notebook` is a
+dict (changed in place) or a path to load.
+
+### test2doc.notebook_utils.clear_outputs_of_largest_output_cells(notebook, n=5, egress=<function <lambda>>)
+
+Empty the outputs of the `n` cells with the largest outputs; `notebook` is
+a dict (changed in place) or a path, loaded once.
+
+### test2doc.notebook_utils.ensure_notebook_dict(notebook)
+
+The notebook as a dict: loaded from a path (`str` or `Path`), or as given.
 
 ### test2doc.notebook_utils.get_output_size(cell)
 
@@ -271,18 +285,16 @@ Sort notebook cells by rank computed by key function (applied to cells)
 
 # About this build
 
-This documentation was built on **2026-12-23 16:12 UTC** from commit 06548bd on branch master, for **test2doc 0.0.5** (from pyproject.toml).
+This documentation was built on **2026-12-23 16:33 UTC** from commit 6878258 on branch master, for **test2doc 0.0.6** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.5) is behind the latest release on PyPI (0.0.6): `pip install test2doc` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 06548bdaa009c8fef0cedc6441653e8f644a70cf |
+| Commit              | 687825880f71d7583582e091a5a53d820673c6a6 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -293,9 +305,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/test2doc                                                               |
-| Run          | 51378235328                                                                   |
+| Run          | 51382799011                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 06548bdaa009c8fef0cedc6441653e8f644a70cf (in the history of the built commit) |
+| Event commit | 687825880f71d7583582e091a5a53d820673c6a6 (in the history of the built commit) |
 
 ## Tools
 
@@ -320,13 +332,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.6, newer than the documented version (0.0.5).
+Latest release: 0.0.6, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/test2doc && cd test2doc
-git checkout 06548bdaa009c8fef0cedc6441653e8f644a70cf
+git checkout 687825880f71d7583582e091a5a53d820673c6a6
 pip install "epythet==0.2.28"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
