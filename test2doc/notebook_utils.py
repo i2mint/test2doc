@@ -8,7 +8,8 @@ from collections.abc import Callable
 
 
 def ensure_notebook_dict(notebook):
-    if isinstance(notebook, str):
+    """The notebook as a dict: loaded from a path (``str`` or ``Path``), or as given."""
+    if isinstance(notebook, (str, Path)):
         nb_path = Path(notebook)
         if not nb_path.exists():
             raise FileNotFoundError(f"Notebook file not found: {notebook}")
@@ -78,6 +79,9 @@ def cells_with_largest_output(notebook, n=5, cell_egress=_output_size_stats):
 
 
 def clear_outputs_of_cell_ids(notebook, cell_ids):
+    """Empty the outputs of the cells whose id is in ``cell_ids``; ``notebook`` is a
+    dict (changed in place) or a path to load."""
+    notebook = ensure_notebook_dict(notebook)
     for cell in notebook["cells"]:
         if "id" in cell and cell["id"] in cell_ids:
             cell["outputs"] = []
@@ -85,5 +89,8 @@ def clear_outputs_of_cell_ids(notebook, cell_ids):
 
 
 def clear_outputs_of_largest_output_cells(notebook, n=5, egress=lambda x: x):
+    """Empty the outputs of the ``n`` cells with the largest outputs; ``notebook`` is
+    a dict (changed in place) or a path, loaded once."""
+    notebook = ensure_notebook_dict(notebook)
     cell_ids = [cell["id"] for cell in cells_with_largest_output(notebook, n)]
     return egress(clear_outputs_of_cell_ids(notebook, cell_ids))
