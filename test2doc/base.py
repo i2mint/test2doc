@@ -64,16 +64,60 @@ def _intervals_and_compliments(sorted_intervals, max_bound=None, min_bound=0):
     yield max_so_far, max_bound
 
 
+def _top_level_line_coordinates(src_string: str):
+    """(first line, last line) of each top-level statement of ``src_string``, its
+    decorators included: the statements nested in a compound one belong to its block.
+
+    >>> list(_top_level_line_coordinates("x = 1\\nif x:\\n    y = 2"))
+    [(1, 1), (2, 3)]
+    """
+    for statement in ast_parse(src_string).body:
+        decorators = getattr(statement, "decorator_list", ())
+        first = min([statement.lineno, *(d.lineno for d in decorators)])
+        yield first, statement.end_lineno
+
+
+def _merge_line_sharing(sorted_intervals):
+    """Merge (first, last) line intervals that share a line (``x = 1; y = (`` ...).
+
+    >>> _merge_line_sharing([(1, 2), (2, 2), (3, 3)])
+    [(1, 2), (3, 3)]
+    """
+    merged = []
+    for first, last in sorted_intervals:
+        if merged and first <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(last, merged[-1][1]))
+        else:
+            merged.append((first, last))
+    return merged
+
+
 def src_string_to_blocks(src_string: str):
-    """Blocks of executable strings taken from ``src_string``"""
-    sorted_ast_block_lines = sorted(set(ast_block_line_coordinates(src_string)))
+    """Blocks of executable strings taken from ``src_string``: one per top-level
+    statement, and one per run of lines between them (comments, blank lines).
+
+    >>> src_string_to_blocks("x = 1\\nif x:\\n    y = 2\\n# done")
+    ['x = 1', 'if x:\\n    y = 2', '# done']
+    """
+    lines = src_string.splitlines()
+    if not lines:
+        return []
+    statement_lines = _merge_line_sharing(
+        sorted(set(_top_level_line_coordinates(src_string)))
+    )
+    # up to the last line that is not blank, so trailing blank lines add no block
+    last = max(
+        (i + 1 for i, line in enumerate(lines) if line.strip()),
+        default=len(lines),
+    )
     # filter out those intervals whose lower bound is higher than the upper bound
     block_indices = list(
         filter(
-            lambda x: x[0] < x[1], _intervals_and_compliments(sorted_ast_block_lines)
+            lambda x: x[0] < x[1],
+            _intervals_and_compliments(statement_lines, max_bound=last),
         )
     )
-    return list(line_blocks(src_string.splitlines(), block_indices))
+    return list(line_blocks(lines, block_indices))
 
 
 def _blocks_to_docs_lines(blocks: Blocks) -> StringGenerator:
