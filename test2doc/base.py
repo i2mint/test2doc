@@ -77,6 +77,21 @@ def _top_level_line_coordinates(src_string: str):
         yield first, statement.end_lineno
 
 
+def _merge_line_sharing(sorted_intervals):
+    """Merge (first, last) line intervals that share a line (``x = 1; y = (`` ...).
+
+    >>> _merge_line_sharing([(1, 2), (2, 2), (3, 3)])
+    [(1, 2), (3, 3)]
+    """
+    merged = []
+    for first, last in sorted_intervals:
+        if merged and first <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(last, merged[-1][1]))
+        else:
+            merged.append((first, last))
+    return merged
+
+
 def src_string_to_blocks(src_string: str):
     """Blocks of executable strings taken from ``src_string``: one per top-level
     statement, and one per run of lines between them (comments, blank lines).
@@ -87,12 +102,19 @@ def src_string_to_blocks(src_string: str):
     lines = src_string.splitlines()
     if not lines:
         return []
-    sorted_ast_block_lines = sorted(set(_top_level_line_coordinates(src_string)))
+    statement_lines = _merge_line_sharing(
+        sorted(set(_top_level_line_coordinates(src_string)))
+    )
+    # up to the last line that is not blank, so trailing blank lines add no block
+    last = max(
+        (i + 1 for i, line in enumerate(lines) if line.strip()),
+        default=len(lines),
+    )
     # filter out those intervals whose lower bound is higher than the upper bound
     block_indices = list(
         filter(
             lambda x: x[0] < x[1],
-            _intervals_and_compliments(sorted_ast_block_lines, max_bound=len(lines)),
+            _intervals_and_compliments(statement_lines, max_bound=last),
         )
     )
     return list(line_blocks(lines, block_indices))

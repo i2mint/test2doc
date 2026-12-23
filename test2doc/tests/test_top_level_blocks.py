@@ -42,3 +42,14 @@ def test_a_trailing_comment_is_kept():
 def test_decorators_stay_with_their_function():
     src = "@decorate\ndef f():\n    return 1\n# after"
     assert src_string_to_blocks(src) == ["@decorate\ndef f():\n    return 1", "# after"]
+
+
+def test_statements_sharing_a_line_are_one_block():
+    for src in ("x = 1; y = (\n    2)\nz = 3", "y = (1,\n  2); z = 3\nw = 4"):
+        blocks = src_string_to_blocks(src)
+        assert is_valid_blocks_of_src_string(blocks, src), blocks
+        assert len("\n".join(blocks).splitlines()) == len(src.splitlines())
+
+
+def test_trailing_blank_lines_add_no_block():
+    assert src_string_to_blocks("x = 1\n\n") == ["x = 1"]
