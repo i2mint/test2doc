@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-11-22T22:12:02Z",
+  "built_at": "2026-12-23T16:12:52Z",
   "package": {
     "name": "test2doc",
-    "version": "0.0.4",
+    "version": "0.0.5",
     "display_name": "test2doc",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "9c40bc94d1d33362e75d8b76a88009ba8d90052d",
-    "short_commit": "9c40bc9",
+    "commit": "06548bdaa009c8fef0cedc6441653e8f644a70cf",
+    "short_commit": "06548bd",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/test2doc",
-    "commit_url": "https://github.com/i2mint/test2doc/commit/9c40bc94d1d33362e75d8b76a88009ba8d90052d",
+    "commit_url": "https://github.com/i2mint/test2doc/commit/06548bdaa009c8fef0cedc6441653e8f644a70cf",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/test2doc",
-    "sha": "9c40bc94d1d33362e75d8b76a88009ba8d90052d",
+    "sha": "06548bdaa009c8fef0cedc6441653e8f644a70cf",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "45076218870",
-    "run_url": "https://github.com/i2mint/test2doc/actions/runs/45076218870",
+    "run_id": "51378235328",
+    "run_url": "https://github.com/i2mint/test2doc/actions/runs/51378235328",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.23",
+    "epythet": "0.2.28",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -60,14 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.4",
-    "relation": "same",
+    "latest": "0.0.6",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/test2doc && cd test2doc\ngit checkout 9c40bc94d1d33362e75d8b76a88009ba8d90052d\npip install \"epythet==0.2.23\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/test2doc && cd test2doc\ngit checkout 06548bdaa009c8fef0cedc6441653e8f644a70cf\npip install \"epythet==0.2.28\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.5) is behind the latest release on PyPI (0.0.6): `pip install test2doc` gives newer code than these docs describe."
+    ]
   }
 }

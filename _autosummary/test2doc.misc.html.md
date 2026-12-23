@@ -28,6 +28,6 @@ This function takes a markdown text and converts it to a PDF.
 This is a very basic function. For more, look for a more complete package or use
 a service (e.g. [https://www.pdfforge.org/online/en/markdown-to-pdf](https://www.pdfforge.org/online/en/markdown-to-pdf))
 
-### test2doc.misc.rename_file(file, renamer_function, , dry_run=True, verbose=True)
+### test2doc.misc.rename_file(file, renamer_function, `*`, dry_run=True, verbose=True)
 
 This function takes a list of files and renames them using the provided renamer function.

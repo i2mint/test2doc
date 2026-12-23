@@ -2,7 +2,6 @@
 
 > Generate documentation from tests
 
-
 ## Pages in this subsection
 
 - [test2doc](test2doc.html.md): Generate documentation from tests.

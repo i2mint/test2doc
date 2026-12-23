@@ -236,129 +236,173 @@
 </span><span id="line-64">    <span class="k">yield</span> <span class="n">max_so_far</span><span class="p">,</span> <span class="n">max_bound</span>
 </span><span id="line-65">
 </span><span id="line-66">
+</span><span id="line-67"><span class="k">def</span><span class="w"> </span><span class="nf">_top_level_line_coordinates</span><span class="p">(</span><span class="n">src_string</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="line-68"><span class="w">    </span><span class="sd">"""(first line, last line) of each top-level statement of ``src_string``, its</span>
+</span><span id="line-69"><span class="sd">    decorators included: the statements nested in a compound one belong to its block.</span>
+</span><span id="line-70">
+</span><span id="line-71"><span class="sd">    &gt;&gt;&gt; list(_top_level_line_coordinates("x = 1\\nif x:\\n    y = 2"))</span>
+</span><span id="line-72"><span class="sd">    [(1, 1), (2, 3)]</span>
+</span><span id="line-73"><span class="sd">    """</span>
+</span><span id="line-74">    <span class="k">for</span> <span class="n">statement</span> <span class="ow">in</span> <span class="n">ast_parse</span><span class="p">(</span><span class="n">src_string</span><span class="p">)</span><span class="o">.</span><span class="n">body</span><span class="p">:</span>
+</span><span id="line-75">        <span class="n">decorators</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">statement</span><span class="p">,</span> <span class="s2">"decorator_list"</span><span class="p">,</span> <span class="p">())</span>
+</span><span id="line-76">        <span class="n">first</span> <span class="o">=</span> <span class="nb">min</span><span class="p">([</span><span class="n">statement</span><span class="o">.</span><span class="n">lineno</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">lineno</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">decorators</span><span class="p">)])</span>
+</span><span id="line-77">        <span class="k">yield</span> <span class="n">first</span><span class="p">,</span> <span class="n">statement</span><span class="o">.</span><span class="n">end_lineno</span>
+</span><span id="line-78">
+</span><span id="line-79">
+</span><span id="line-80"><span class="k">def</span><span class="w"> </span><span class="nf">_merge_line_sharing</span><span class="p">(</span><span class="n">sorted_intervals</span><span class="p">):</span>
+</span><span id="line-81"><span class="w">    </span><span class="sd">"""Merge (first, last) line intervals that share a line (``x = 1; y = (`` ...).</span>
+</span><span id="line-82">
+</span><span id="line-83"><span class="sd">    &gt;&gt;&gt; _merge_line_sharing([(1, 2), (2, 2), (3, 3)])</span>
+</span><span id="line-84"><span class="sd">    [(1, 2), (3, 3)]</span>
+</span><span id="line-85"><span class="sd">    """</span>
+</span><span id="line-86">    <span class="n">merged</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="line-87">    <span class="k">for</span> <span class="n">first</span><span class="p">,</span> <span class="n">last</span> <span class="ow">in</span> <span class="n">sorted_intervals</span><span class="p">:</span>
+</span><span id="line-88">        <span class="k">if</span> <span class="n">merged</span> <span class="ow">and</span> <span class="n">first</span> <span class="o">&lt;=</span> <span class="n">merged</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]:</span>
+</span><span id="line-89">            <span class="n">merged</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">merged</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="nb">max</span><span class="p">(</span><span class="n">last</span><span class="p">,</span> <span class="n">merged</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]))</span>
+</span><span id="line-90">        <span class="k">else</span><span class="p">:</span>
+</span><span id="line-91">            <span class="n">merged</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">first</span><span class="p">,</span> <span class="n">last</span><span class="p">))</span>
+</span><span id="line-92">    <span class="k">return</span> <span class="n">merged</span>
+</span><span id="line-93">
+</span><span id="line-94">
 <div class="viewcode-block" id="src_string_to_blocks">
 <a class="viewcode-back" href="../../_autosummary/test2doc.base.html#test2doc.base.src_string_to_blocks">[docs]</a>
-</span><span id="line-67"><span class="k">def</span><span class="w"> </span><span class="nf">src_string_to_blocks</span><span class="p">(</span><span class="n">src_string</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
-</span><span id="line-68"><span class="w">    </span><span class="sd">"""Blocks of executable strings taken from ``src_string``"""</span>
-</span><span id="line-69">    <span class="n">sorted_ast_block_lines</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">ast_block_line_coordinates</span><span class="p">(</span><span class="n">src_string</span><span class="p">)))</span>
-</span><span id="line-70">    <span class="c1"># filter out those intervals whose lower bound is higher than the upper bound</span>
-</span><span id="line-71">    <span class="n">block_indices</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span>
-</span><span id="line-72">        <span class="nb">filter</span><span class="p">(</span>
-</span><span id="line-73">            <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">_intervals_and_compliments</span><span class="p">(</span><span class="n">sorted_ast_block_lines</span><span class="p">)</span>
-</span><span id="line-74">        <span class="p">)</span>
-</span><span id="line-75">    <span class="p">)</span>
-</span><span id="line-76">    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">line_blocks</span><span class="p">(</span><span class="n">src_string</span><span class="o">.</span><span class="n">splitlines</span><span class="p">(),</span> <span class="n">block_indices</span><span class="p">))</span></div>
+</span><span id="line-95"><span class="k">def</span><span class="w"> </span><span class="nf">src_string_to_blocks</span><span class="p">(</span><span class="n">src_string</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="line-96"><span class="w">    </span><span class="sd">"""Blocks of executable strings taken from ``src_string``: one per top-level</span>
+</span><span id="line-97"><span class="sd">    statement, and one per run of lines between them (comments, blank lines).</span>
+</span><span id="line-98">
+</span><span id="line-99"><span class="sd">    &gt;&gt;&gt; src_string_to_blocks("x = 1\\nif x:\\n    y = 2\\n# done")</span>
+</span><span id="line-100"><span class="sd">    ['x = 1', 'if x:\\n    y = 2', '# done']</span>
+</span><span id="line-101"><span class="sd">    """</span>
+</span><span id="line-102">    <span class="n">lines</span> <span class="o">=</span> <span class="n">src_string</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
+</span><span id="line-103">    <span class="k">if</span> <span class="ow">not</span> <span class="n">lines</span><span class="p">:</span>
+</span><span id="line-104">        <span class="k">return</span> <span class="p">[]</span>
+</span><span id="line-105">    <span class="n">statement_lines</span> <span class="o">=</span> <span class="n">_merge_line_sharing</span><span class="p">(</span>
+</span><span id="line-106">        <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">_top_level_line_coordinates</span><span class="p">(</span><span class="n">src_string</span><span class="p">)))</span>
+</span><span id="line-107">    <span class="p">)</span>
+</span><span id="line-108">    <span class="c1"># up to the last line that is not blank, so trailing blank lines add no block</span>
+</span><span id="line-109">    <span class="n">last</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span>
+</span><span id="line-110">        <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span> <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()),</span>
+</span><span id="line-111">        <span class="n">default</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">lines</span><span class="p">),</span>
+</span><span id="line-112">    <span class="p">)</span>
+</span><span id="line-113">    <span class="c1"># filter out those intervals whose lower bound is higher than the upper bound</span>
+</span><span id="line-114">    <span class="n">block_indices</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span>
+</span><span id="line-115">        <span class="nb">filter</span><span class="p">(</span>
+</span><span id="line-116">            <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+</span><span id="line-117">            <span class="n">_intervals_and_compliments</span><span class="p">(</span><span class="n">statement_lines</span><span class="p">,</span> <span class="n">max_bound</span><span class="o">=</span><span class="n">last</span><span class="p">),</span>
+</span><span id="line-118">        <span class="p">)</span>
+</span><span id="line-119">    <span class="p">)</span>
+</span><span id="line-120">    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">line_blocks</span><span class="p">(</span><span class="n">lines</span><span class="p">,</span> <span class="n">block_indices</span><span class="p">))</span></div>
 
-</span><span id="line-77">
-</span><span id="line-78">
-</span><span id="line-79"><span class="k">def</span><span class="w"> </span><span class="nf">_blocks_to_docs_lines</span><span class="p">(</span><span class="n">blocks</span><span class="p">:</span> <span class="n">Blocks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StringGenerator</span><span class="p">:</span>
-</span><span id="line-80">    <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">blocks</span><span class="p">:</span>
-</span><span id="line-81">        <span class="k">if</span> <span class="n">block</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"#"</span><span class="p">):</span>
-</span><span id="line-82">            <span class="k">yield</span> <span class="s2">"text"</span><span class="p">,</span> <span class="n">block</span><span class="o">.</span><span class="n">strip</span><span class="p">()[</span><span class="mi">1</span><span class="p">:]</span>
-</span><span id="line-83">        <span class="k">else</span><span class="p">:</span>
-</span><span id="line-84">            <span class="k">yield</span> <span class="s2">"code"</span><span class="p">,</span> <span class="n">block</span>
-</span><span id="line-85">
-</span><span id="line-86">
-</span><span id="line-87"><span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">groupby</span>
-</span><span id="line-88"><span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">itemgetter</span>
-</span><span id="line-89">
-</span><span id="line-90">
-</span><span id="line-91"><span class="k">def</span><span class="w"> </span><span class="nf">_blocks_to_docs</span><span class="p">(</span><span class="n">blocks</span><span class="p">:</span> <span class="n">Blocks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StringGenerator</span><span class="p">:</span>
-</span><span id="line-92">    <span class="n">key_getter</span> <span class="o">=</span> <span class="n">itemgetter</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-</span><span id="line-93">    <span class="n">val_getter</span> <span class="o">=</span> <span class="n">itemgetter</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-</span><span id="line-94">    <span class="n">grouped</span> <span class="o">=</span> <span class="n">groupby</span><span class="p">(</span><span class="n">_blocks_to_docs_lines</span><span class="p">(</span><span class="n">blocks</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="n">key_getter</span><span class="p">)</span>
-</span><span id="line-95">    <span class="k">for</span> <span class="n">kind</span><span class="p">,</span> <span class="n">section_strs</span> <span class="ow">in</span> <span class="n">grouped</span><span class="p">:</span>
-</span><span id="line-96">        <span class="n">section</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">val_getter</span><span class="p">,</span> <span class="n">section_strs</span><span class="p">))</span>
-</span><span id="line-97">        <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"text"</span><span class="p">:</span>
-</span><span id="line-98">            <span class="k">yield</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">section</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-99">        <span class="k">elif</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"code"</span><span class="p">:</span>
-</span><span id="line-100">            <span class="k">yield</span> <span class="sa">f</span><span class="s2">"```python</span><span class="se">\n</span><span class="si">{</span><span class="n">section</span><span class="si">}</span><span class="se">\n</span><span class="s2">```</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-101">
-</span><span id="line-102">
-</span><span id="line-103"><span class="k">def</span><span class="w"> </span><span class="nf">blocks_to_docs</span><span class="p">(</span><span class="n">blocks</span><span class="p">:</span> <span class="n">Blocks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-104">    <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_blocks_to_docs</span><span class="p">(</span><span class="n">blocks</span><span class="p">))</span>
-</span><span id="line-105">
-</span><span id="line-106">
-</span><span id="line-107"><span class="n">Code</span> <span class="o">=</span> <span class="n">Union</span><span class="p">[</span><span class="n">Blocks</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]</span>
-</span><span id="line-108">
-</span><span id="line-109">
-</span><span id="line-110"><span class="k">def</span><span class="w"> </span><span class="nf">code_to_src_string</span><span class="p">(</span><span class="n">code</span><span class="p">:</span> <span class="n">Code</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-111">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-</span><span id="line-112">        <span class="c1"># dedent so a nested function's still-indented source parses (3.12 raises</span>
-</span><span id="line-113">        <span class="c1"># IndentationError otherwise); dedent preserves line numbers used below.</span>
-</span><span id="line-114">        <span class="n">src_string</span> <span class="o">=</span> <span class="n">textwrap</span><span class="o">.</span><span class="n">dedent</span><span class="p">(</span><span class="n">inspect</span><span class="o">.</span><span class="n">getsource</span><span class="p">(</span><span class="n">code</span><span class="p">))</span>
-</span><span id="line-115">        <span class="n">tree</span> <span class="o">=</span> <span class="n">ast_parse</span><span class="p">(</span><span class="n">src_string</span><span class="p">)</span>
-</span><span id="line-116">        <span class="n">first_line_of_body</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">body</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">body</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">lineno</span>
-</span><span id="line-117">        <span class="n">body_lines</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">getsourcelines</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
-</span><span id="line-118">        <span class="n">code</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">body_lines</span><span class="p">[(</span><span class="n">first_line_of_body</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="p">:])</span>
-</span><span id="line-119">    <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span>
-</span><span id="line-120">    <span class="k">return</span> <span class="n">inspect</span><span class="o">.</span><span class="n">cleandoc</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
 </span><span id="line-121">
 </span><span id="line-122">
+</span><span id="line-123"><span class="k">def</span><span class="w"> </span><span class="nf">_blocks_to_docs_lines</span><span class="p">(</span><span class="n">blocks</span><span class="p">:</span> <span class="n">Blocks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StringGenerator</span><span class="p">:</span>
+</span><span id="line-124">    <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">blocks</span><span class="p">:</span>
+</span><span id="line-125">        <span class="k">if</span> <span class="n">block</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"#"</span><span class="p">):</span>
+</span><span id="line-126">            <span class="k">yield</span> <span class="s2">"text"</span><span class="p">,</span> <span class="n">block</span><span class="o">.</span><span class="n">strip</span><span class="p">()[</span><span class="mi">1</span><span class="p">:]</span>
+</span><span id="line-127">        <span class="k">else</span><span class="p">:</span>
+</span><span id="line-128">            <span class="k">yield</span> <span class="s2">"code"</span><span class="p">,</span> <span class="n">block</span>
+</span><span id="line-129">
+</span><span id="line-130">
+</span><span id="line-131"><span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">groupby</span>
+</span><span id="line-132"><span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">itemgetter</span>
+</span><span id="line-133">
+</span><span id="line-134">
+</span><span id="line-135"><span class="k">def</span><span class="w"> </span><span class="nf">_blocks_to_docs</span><span class="p">(</span><span class="n">blocks</span><span class="p">:</span> <span class="n">Blocks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StringGenerator</span><span class="p">:</span>
+</span><span id="line-136">    <span class="n">key_getter</span> <span class="o">=</span> <span class="n">itemgetter</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</span><span id="line-137">    <span class="n">val_getter</span> <span class="o">=</span> <span class="n">itemgetter</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</span><span id="line-138">    <span class="n">grouped</span> <span class="o">=</span> <span class="n">groupby</span><span class="p">(</span><span class="n">_blocks_to_docs_lines</span><span class="p">(</span><span class="n">blocks</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="n">key_getter</span><span class="p">)</span>
+</span><span id="line-139">    <span class="k">for</span> <span class="n">kind</span><span class="p">,</span> <span class="n">section_strs</span> <span class="ow">in</span> <span class="n">grouped</span><span class="p">:</span>
+</span><span id="line-140">        <span class="n">section</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">val_getter</span><span class="p">,</span> <span class="n">section_strs</span><span class="p">))</span>
+</span><span id="line-141">        <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"text"</span><span class="p">:</span>
+</span><span id="line-142">            <span class="k">yield</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">section</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-143">        <span class="k">elif</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"code"</span><span class="p">:</span>
+</span><span id="line-144">            <span class="k">yield</span> <span class="sa">f</span><span class="s2">"```python</span><span class="se">\n</span><span class="si">{</span><span class="n">section</span><span class="si">}</span><span class="se">\n</span><span class="s2">```</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-145">
+</span><span id="line-146">
+</span><span id="line-147"><span class="k">def</span><span class="w"> </span><span class="nf">blocks_to_docs</span><span class="p">(</span><span class="n">blocks</span><span class="p">:</span> <span class="n">Blocks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-148">    <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_blocks_to_docs</span><span class="p">(</span><span class="n">blocks</span><span class="p">))</span>
+</span><span id="line-149">
+</span><span id="line-150">
+</span><span id="line-151"><span class="n">Code</span> <span class="o">=</span> <span class="n">Union</span><span class="p">[</span><span class="n">Blocks</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]</span>
+</span><span id="line-152">
+</span><span id="line-153">
+</span><span id="line-154"><span class="k">def</span><span class="w"> </span><span class="nf">code_to_src_string</span><span class="p">(</span><span class="n">code</span><span class="p">:</span> <span class="n">Code</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-155">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="line-156">        <span class="c1"># dedent so a nested function's still-indented source parses (3.12 raises</span>
+</span><span id="line-157">        <span class="c1"># IndentationError otherwise); dedent preserves line numbers used below.</span>
+</span><span id="line-158">        <span class="n">src_string</span> <span class="o">=</span> <span class="n">textwrap</span><span class="o">.</span><span class="n">dedent</span><span class="p">(</span><span class="n">inspect</span><span class="o">.</span><span class="n">getsource</span><span class="p">(</span><span class="n">code</span><span class="p">))</span>
+</span><span id="line-159">        <span class="n">tree</span> <span class="o">=</span> <span class="n">ast_parse</span><span class="p">(</span><span class="n">src_string</span><span class="p">)</span>
+</span><span id="line-160">        <span class="n">first_line_of_body</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">body</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">body</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">lineno</span>
+</span><span id="line-161">        <span class="n">body_lines</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">getsourcelines</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
+</span><span id="line-162">        <span class="n">code</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">body_lines</span><span class="p">[(</span><span class="n">first_line_of_body</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="p">:])</span>
+</span><span id="line-163">    <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span>
+</span><span id="line-164">    <span class="k">return</span> <span class="n">inspect</span><span class="o">.</span><span class="n">cleandoc</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
+</span><span id="line-165">
+</span><span id="line-166">
 <div class="viewcode-block" id="code_to_docs">
 <a class="viewcode-back" href="../../_autosummary/test2doc.base.html#test2doc.base.code_to_docs">[docs]</a>
-</span><span id="line-123"><span class="k">def</span><span class="w"> </span><span class="nf">code_to_docs</span><span class="p">(</span><span class="n">code</span><span class="p">:</span> <span class="n">Code</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-124"><span class="w">    </span><span class="sd">"""code (multi kinds) -&gt; src_string -&gt; blocks -&gt; docs"""</span>
-</span><span id="line-125">    <span class="c1"># if not isinstance(code, Iterable):</span>
-</span><span id="line-126">    <span class="c1">#     blocks = inspect.getsourcelines(code)[1:]</span>
-</span><span id="line-127">    <span class="c1"># else:</span>
-</span><span id="line-128">    <span class="c1">#     if isinstance(code, str):</span>
-</span><span id="line-129">    <span class="c1">#         blocks = src_string_to_blocks(code)</span>
-</span><span id="line-130">    <span class="c1">#     else:</span>
-</span><span id="line-131">    <span class="c1">#         # consider code to be an iterable of code strings, and glue them together</span>
-</span><span id="line-132">    <span class="c1">#         assert isinstance(code, Iterable), \</span>
-</span><span id="line-133">    <span class="c1">#             f'code should be a string at this point: Was {type(code)}'</span>
-</span><span id="line-134">    <span class="c1">#         blocks = code</span>
-</span><span id="line-135">    <span class="n">src_string</span> <span class="o">=</span> <span class="n">code_to_src_string</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
-</span><span id="line-136">    <span class="n">blocks</span> <span class="o">=</span> <span class="n">src_string_to_blocks</span><span class="p">(</span><span class="n">src_string</span><span class="p">)</span>
-</span><span id="line-137">    <span class="k">return</span> <span class="n">blocks_to_docs</span><span class="p">(</span><span class="n">blocks</span><span class="p">)</span></div>
+</span><span id="line-167"><span class="k">def</span><span class="w"> </span><span class="nf">code_to_docs</span><span class="p">(</span><span class="n">code</span><span class="p">:</span> <span class="n">Code</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-168"><span class="w">    </span><span class="sd">"""code (multi kinds) -&gt; src_string -&gt; blocks -&gt; docs"""</span>
+</span><span id="line-169">    <span class="c1"># if not isinstance(code, Iterable):</span>
+</span><span id="line-170">    <span class="c1">#     blocks = inspect.getsourcelines(code)[1:]</span>
+</span><span id="line-171">    <span class="c1"># else:</span>
+</span><span id="line-172">    <span class="c1">#     if isinstance(code, str):</span>
+</span><span id="line-173">    <span class="c1">#         blocks = src_string_to_blocks(code)</span>
+</span><span id="line-174">    <span class="c1">#     else:</span>
+</span><span id="line-175">    <span class="c1">#         # consider code to be an iterable of code strings, and glue them together</span>
+</span><span id="line-176">    <span class="c1">#         assert isinstance(code, Iterable), \</span>
+</span><span id="line-177">    <span class="c1">#             f'code should be a string at this point: Was {type(code)}'</span>
+</span><span id="line-178">    <span class="c1">#         blocks = code</span>
+</span><span id="line-179">    <span class="n">src_string</span> <span class="o">=</span> <span class="n">code_to_src_string</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
+</span><span id="line-180">    <span class="n">blocks</span> <span class="o">=</span> <span class="n">src_string_to_blocks</span><span class="p">(</span><span class="n">src_string</span><span class="p">)</span>
+</span><span id="line-181">    <span class="k">return</span> <span class="n">blocks_to_docs</span><span class="p">(</span><span class="n">blocks</span><span class="p">)</span></div>
 
-</span><span id="line-138">
-</span><span id="line-139">
-</span><span id="line-140"><span class="c1"># ---------------------------------------------------------------------------------------</span>
-</span><span id="line-141"><span class="c1"># Validity</span>
-</span><span id="line-142">
-</span><span id="line-143">
+</span><span id="line-182">
+</span><span id="line-183">
+</span><span id="line-184"><span class="c1"># ---------------------------------------------------------------------------------------</span>
+</span><span id="line-185"><span class="c1"># Validity</span>
+</span><span id="line-186">
+</span><span id="line-187">
 <div class="viewcode-block" id="is_valid_python_code">
 <a class="viewcode-back" href="../../_autosummary/test2doc.base.html#test2doc.base.is_valid_python_code">[docs]</a>
-</span><span id="line-144"><span class="k">def</span><span class="w"> </span><span class="nf">is_valid_python_code</span><span class="p">(</span><span class="n">src_string</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
-</span><span id="line-145"><span class="w">    </span><span class="sd">"""True if, and only if, ``src_string`` is valid python.</span>
-</span><span id="line-146"><span class="sd">    Valid python is defined as 'ast.parse(src_string)` doesn't raise a ``SyntaxError``'</span>
-</span><span id="line-147"><span class="sd">    """</span>
-</span><span id="line-148">    <span class="k">try</span><span class="p">:</span>
-</span><span id="line-149">        <span class="n">ast_parse</span><span class="p">(</span><span class="n">src_string</span><span class="p">)</span>
-</span><span id="line-150">        <span class="k">return</span> <span class="kc">True</span>
-</span><span id="line-151">    <span class="k">except</span> <span class="ne">SyntaxError</span><span class="p">:</span>
-</span><span id="line-152">        <span class="k">return</span> <span class="kc">False</span></div>
+</span><span id="line-188"><span class="k">def</span><span class="w"> </span><span class="nf">is_valid_python_code</span><span class="p">(</span><span class="n">src_string</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="line-189"><span class="w">    </span><span class="sd">"""True if, and only if, ``src_string`` is valid python.</span>
+</span><span id="line-190"><span class="sd">    Valid python is defined as 'ast.parse(src_string)` doesn't raise a ``SyntaxError``'</span>
+</span><span id="line-191"><span class="sd">    """</span>
+</span><span id="line-192">    <span class="k">try</span><span class="p">:</span>
+</span><span id="line-193">        <span class="n">ast_parse</span><span class="p">(</span><span class="n">src_string</span><span class="p">)</span>
+</span><span id="line-194">        <span class="k">return</span> <span class="kc">True</span>
+</span><span id="line-195">    <span class="k">except</span> <span class="ne">SyntaxError</span><span class="p">:</span>
+</span><span id="line-196">        <span class="k">return</span> <span class="kc">False</span></div>
 
-</span><span id="line-153">
-</span><span id="line-154">
+</span><span id="line-197">
+</span><span id="line-198">
 <div class="viewcode-block" id="are_all_valid_python_code">
 <a class="viewcode-back" href="../../_autosummary/test2doc.base.html#test2doc.base.are_all_valid_python_code">[docs]</a>
-</span><span id="line-155"><span class="k">def</span><span class="w"> </span><span class="nf">are_all_valid_python_code</span><span class="p">(</span><span class="n">blocks</span><span class="p">:</span> <span class="n">Blocks</span><span class="p">):</span>
-</span><span id="line-156"><span class="w">    </span><span class="sd">"""True if, and only if, all blocks are valid python code"""</span>
-</span><span id="line-157">    <span class="k">return</span> <span class="nb">all</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">is_valid_python_code</span><span class="p">,</span> <span class="n">blocks</span><span class="p">))</span></div>
+</span><span id="line-199"><span class="k">def</span><span class="w"> </span><span class="nf">are_all_valid_python_code</span><span class="p">(</span><span class="n">blocks</span><span class="p">:</span> <span class="n">Blocks</span><span class="p">):</span>
+</span><span id="line-200"><span class="w">    </span><span class="sd">"""True if, and only if, all blocks are valid python code"""</span>
+</span><span id="line-201">    <span class="k">return</span> <span class="nb">all</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">is_valid_python_code</span><span class="p">,</span> <span class="n">blocks</span><span class="p">))</span></div>
 
-</span><span id="line-158">
-</span><span id="line-159">
+</span><span id="line-202">
+</span><span id="line-203">
 <div class="viewcode-block" id="is_proper_partition">
 <a class="viewcode-back" href="../../_autosummary/test2doc.base.html#test2doc.base.is_proper_partition">[docs]</a>
-</span><span id="line-160"><span class="k">def</span><span class="w"> </span><span class="nf">is_proper_partition</span><span class="p">(</span><span class="n">blocks</span><span class="p">:</span> <span class="n">Blocks</span><span class="p">,</span> <span class="n">src_string</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
-</span><span id="line-161"><span class="w">    </span><span class="sd">"""True if, and only if, the blocks can be assembled to make src_string"""</span>
-</span><span id="line-162">    <span class="n">blocks</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">blocks</span><span class="p">)</span>  <span class="c1"># to make sure it has a size</span>
-</span><span id="line-163">    <span class="c1"># stripping out extremal spaces</span>
-</span><span id="line-164">    <span class="n">blocks</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">blocks</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-</span><span id="line-165">    <span class="n">blocks</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">blocks</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-</span><span id="line-166">    <span class="n">src_string</span> <span class="o">=</span> <span class="n">src_string</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-</span><span id="line-167">    <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">blocks</span><span class="p">)</span> <span class="o">==</span> <span class="n">src_string</span></div>
+</span><span id="line-204"><span class="k">def</span><span class="w"> </span><span class="nf">is_proper_partition</span><span class="p">(</span><span class="n">blocks</span><span class="p">:</span> <span class="n">Blocks</span><span class="p">,</span> <span class="n">src_string</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="line-205"><span class="w">    </span><span class="sd">"""True if, and only if, the blocks can be assembled to make src_string"""</span>
+</span><span id="line-206">    <span class="n">blocks</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">blocks</span><span class="p">)</span>  <span class="c1"># to make sure it has a size</span>
+</span><span id="line-207">    <span class="c1"># stripping out extremal spaces</span>
+</span><span id="line-208">    <span class="n">blocks</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">blocks</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+</span><span id="line-209">    <span class="n">blocks</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">blocks</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+</span><span id="line-210">    <span class="n">src_string</span> <span class="o">=</span> <span class="n">src_string</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+</span><span id="line-211">    <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">blocks</span><span class="p">)</span> <span class="o">==</span> <span class="n">src_string</span></div>
 
-</span><span id="line-168">
-</span><span id="line-169">
+</span><span id="line-212">
+</span><span id="line-213">
 <div class="viewcode-block" id="is_valid_blocks_of_src_string">
 <a class="viewcode-back" href="../../_autosummary/test2doc.base.html#test2doc.base.is_valid_blocks_of_src_string">[docs]</a>
-</span><span id="line-170"><span class="k">def</span><span class="w"> </span><span class="nf">is_valid_blocks_of_src_string</span><span class="p">(</span><span class="n">blocks</span><span class="p">:</span> <span class="n">Blocks</span><span class="p">,</span> <span class="n">src_string</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
-</span><span id="line-171"><span class="w">    </span><span class="sd">"""True, and only if, the blocks have valid python and"""</span>
-</span><span id="line-172">    <span class="k">return</span> <span class="n">are_all_valid_python_code</span><span class="p">(</span><span class="n">blocks</span><span class="p">)</span> <span class="ow">and</span> <span class="n">is_proper_partition</span><span class="p">(</span><span class="n">blocks</span><span class="p">,</span> <span class="n">src_string</span><span class="p">)</span></div>
+</span><span id="line-214"><span class="k">def</span><span class="w"> </span><span class="nf">is_valid_blocks_of_src_string</span><span class="p">(</span><span class="n">blocks</span><span class="p">:</span> <span class="n">Blocks</span><span class="p">,</span> <span class="n">src_string</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="line-215"><span class="w">    </span><span class="sd">"""True, and only if, the blocks have valid python and"""</span>
+</span><span id="line-216">    <span class="k">return</span> <span class="n">are_all_valid_python_code</span><span class="p">(</span><span class="n">blocks</span><span class="p">)</span> <span class="ow">and</span> <span class="n">is_proper_partition</span><span class="p">(</span><span class="n">blocks</span><span class="p">,</span> <span class="n">src_string</span><span class="p">)</span></div>
 
 </span></code></pre></div>
     </div></div>
@@ -373,7 +417,7 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=8c5712d9"></script>
+    <script src="../../_static/documentation_options.js?v=282f96c0"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

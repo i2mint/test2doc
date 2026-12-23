@@ -153,7 +153,7 @@
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#test2doc.base.src_string_to_blocks" title="test2doc.base.src_string_to_blocks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">src_string_to_blocks</span></code></a>(src_string)</p></td>
-<td><p>Blocks of executable strings taken from <code class="docutils literal notranslate"><span class="pre">src_string</span></code></p></td>
+<td><p>Blocks of executable strings taken from <code class="docutils literal notranslate"><span class="pre">src_string</span></code>: one per top-level statement, and one per run of lines between them (comments, blank lines).</p></td>
 </tr>
 </tbody>
 </table>
@@ -219,7 +219,12 @@ Valid python is defined as ‘ast.parse(src_string)` doesn’t raise a <code cla
 <dl class="py function">
 <dt class="sig sig-object py" id="test2doc.base.src_string_to_blocks">
 <span class="sig-prename descclassname"><span class="pre">test2doc.base.</span></span><span class="sig-name descname"><span class="pre">src_string_to_blocks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">src_string</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/test2doc/base.html#src_string_to_blocks"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#test2doc.base.src_string_to_blocks" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#test2doc.base.src_string_to_blocks'">¶</a></dt>
-<dd><p>Blocks of executable strings taken from <code class="docutils literal notranslate"><span class="pre">src_string</span></code></p>
+<dd><p>Blocks of executable strings taken from <code class="docutils literal notranslate"><span class="pre">src_string</span></code>: one per top-level
+statement, and one per run of lines between them (comments, blank lines).</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">src_string_to_blocks</span><span class="p">(</span><span class="s2">"x = 1</span><span class="se">\n</span><span class="s2">if x:</span><span class="se">\n</span><span class="s2">    y = 2</span><span class="se">\n</span><span class="s2"># done"</span><span class="p">)</span>
+</span><span id="line-2"><span class="go">['x = 1', 'if x:\n    y = 2', '# done']</span>
+</span></code></pre></div>
+</div>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -248,7 +253,7 @@ Valid python is defined as ‘ast.parse(src_string)` doesn’t raise a <code cla
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=8c5712d9"></script>
+<script src="../_static/documentation_options.js?v=282f96c0"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
