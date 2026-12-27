@@ -1,7 +1,12 @@
 """Blocks are cut at top-level statements: each source line appears once."""
 
+import pytest
+
 from test2doc.base import (
     blocks_to_docs,
+    code_to_docs,
+    code_to_src_string,
+    is_proper_partition,
     is_valid_blocks_of_src_string,
     src_string_to_blocks,
 )
@@ -53,3 +58,57 @@ def test_statements_sharing_a_line_are_one_block():
 
 def test_trailing_blank_lines_add_no_block():
     assert src_string_to_blocks("x = 1\n\n") == ["x = 1"]
+
+
+def test_only_outer_blank_lines_are_ignored():
+    assert src_string_to_blocks("\n\nx = 1") == ["x = 1"]
+    src = "\n \n# intro\nx = 1\n\ny = 2\n\n"
+    blocks = src_string_to_blocks(src)
+    assert blocks == ["# intro", "x = 1", "", "y = 2"]
+    assert is_valid_blocks_of_src_string(blocks, src)
+
+
+@pytest.mark.parametrize("src", ["", "\n \t\n"])
+def test_empty_source(src):
+    assert src_string_to_blocks(src) == []
+    assert is_proper_partition([], src)
+    assert code_to_docs(src) == ""
+
+
+def test_partition_checks_distinguish_empty_and_consumed_iterators():
+    assert not is_proper_partition([], "x = 1")
+    assert not is_valid_blocks_of_src_string(iter(["x = 1"]), "")
+    assert is_valid_blocks_of_src_string(iter(["x = 1"]), "x = 1")
+
+
+def test_initial_compound_statement_keeps_its_indentation():
+    def demo():
+        if True:
+            x = 1
+
+    src = "if True:\n    x = 1"
+    assert code_to_src_string(demo) == src
+    assert code_to_src_string(src) == src
+    assert code_to_docs(demo) == code_to_docs(src)
+
+
+def test_comment_lines_preserve_markdown_and_paragraph_breaks():
+    src = "# # Heading\n# first\n#second\n\n#   indented"
+    assert code_to_docs(src) == "# Heading\nfirst\nsecond\n\n  indented\n"
+
+
+@pytest.mark.parametrize("separator", ["\x0c", "\u2028"])
+def test_separators_inside_strings_do_not_shift_blocks(separator):
+    statement = f"x = 'a{separator}b'"
+    src = f"{statement}\ny = 2"
+    blocks = src_string_to_blocks(src)
+    assert blocks == [statement, "y = 2"]
+    assert is_valid_blocks_of_src_string(blocks, src)
+
+
+@pytest.mark.parametrize("newline", ["\r\n", "\r"])
+def test_python_newlines(newline):
+    src = f"x = 1{newline}y = 2"
+    blocks = src_string_to_blocks(src)
+    assert blocks == ["x = 1", "y = 2"]
+    assert is_valid_blocks_of_src_string(blocks, src)

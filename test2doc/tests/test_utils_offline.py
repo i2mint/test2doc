@@ -28,7 +28,7 @@ def test_validity_helpers():
 
 def test_blocks_to_docs_alternates_text_and_code():
     docs = blocks_to_docs(["# a comment", "x = 1", "y = 2", "# more"])
-    assert docs.startswith(" a comment\n")
+    assert docs.startswith("a comment\n")
     assert "```python\nx = 1\ny = 2\n```" in docs
     assert docs.rstrip().endswith("more")
 
