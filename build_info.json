@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T16:33:48Z",
+  "built_at": "2026-12-28T06:17:19Z",
   "package": {
     "name": "test2doc",
-    "version": "0.0.6",
+    "version": "0.0.7",
     "display_name": "test2doc",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "687825880f71d7583582e091a5a53d820673c6a6",
-    "short_commit": "6878258",
+    "commit": "41b8b97a2b0396c6936833916886a37411e9d181",
+    "short_commit": "41b8b97",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/test2doc",
-    "commit_url": "https://github.com/i2mint/test2doc/commit/687825880f71d7583582e091a5a53d820673c6a6",
+    "commit_url": "https://github.com/i2mint/test2doc/commit/41b8b97a2b0396c6936833916886a37411e9d181",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/test2doc",
-    "sha": "687825880f71d7583582e091a5a53d820673c6a6",
+    "sha": "41b8b97a2b0396c6936833916886a37411e9d181",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "51382799011",
-    "run_url": "https://github.com/i2mint/test2doc/actions/runs/51382799011",
+    "run_id": "52237972197",
+    "run_url": "https://github.com/i2mint/test2doc/actions/runs/52237972197",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.28",
+    "epythet": "0.2.36",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -60,11 +60,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.6",
+    "latest": "0.0.7",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/test2doc && cd test2doc\ngit checkout 687825880f71d7583582e091a5a53d820673c6a6\npip install \"epythet==0.2.28\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/test2doc && cd test2doc\ngit checkout 41b8b97a2b0396c6936833916886a37411e9d181\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

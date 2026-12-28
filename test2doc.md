@@ -1,4 +1,4 @@
-> built 2026-12-23 16:33 UTC from 6878258 (master) · test2doc 0.0.6. Details: build_info.json
+> built 2026-12-28 06:17 UTC from 41b8b97 (master) · test2doc 0.0.7. Details: build_info.json
 
 # index.html.md
 
@@ -124,7 +124,7 @@ Base functionality for test2doc
 | [`code_to_docs`](_autosummary/test2doc.base.html.md#test2doc.base.code_to_docs)(code)                                | code (multi kinds) -> src_string -> blocks -> docs                                                                                                |
 | `code_to_src_string`(code)                                                                         |                                                                                                                                                   |
 | [`is_proper_partition`](_autosummary/test2doc.base.html.md#test2doc.base.is_proper_partition)(blocks, src_string)           | True if, and only if, the blocks can be assembled to make src_string                                                                              |
-| [`is_valid_blocks_of_src_string`](_autosummary/test2doc.base.html.md#test2doc.base.is_valid_blocks_of_src_string)(blocks, src_string) | True, and only if, the blocks have valid python and                                                                                               |
+| [`is_valid_blocks_of_src_string`](_autosummary/test2doc.base.html.md#test2doc.base.is_valid_blocks_of_src_string)(blocks, src_string) | Check that the blocks are valid Python and reconstruct the source.                                                                                |
 | [`is_valid_python_code`](_autosummary/test2doc.base.html.md#test2doc.base.is_valid_python_code)(src_string)                  | True if, and only if, `src_string` is valid python.                                                                                               |
 | [`line_blocks`](_autosummary/test2doc.base.html.md#test2doc.base.line_blocks)(lines, line_indices)                  | Generate blocks from lines and line_indices.                                                                                                      |
 | `real_line_indices`(line_indices)                                                                  |                                                                                                                                                   |
@@ -152,7 +152,7 @@ True if, and only if, the blocks can be assembled to make src_string
 
 ### test2doc.base.is_valid_blocks_of_src_string(blocks, src_string)
 
-True, and only if, the blocks have valid python and
+Check that the blocks are valid Python and reconstruct the source.
 
 ### test2doc.base.is_valid_python_code(src_string)
 
@@ -285,7 +285,7 @@ Sort notebook cells by rank computed by key function (applied to cells)
 
 # About this build
 
-This documentation was built on **2026-12-23 16:33 UTC** from commit 6878258 on branch master, for **test2doc 0.0.6** (from pyproject.toml).
+This documentation was built on **2026-12-28 06:17 UTC** from commit 41b8b97 on branch master, for **test2doc 0.0.7** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -294,7 +294,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 687825880f71d7583582e091a5a53d820673c6a6 |
+| Commit              | 41b8b97a2b0396c6936833916886a37411e9d181 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -305,15 +305,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/test2doc                                                               |
-| Run          | 51382799011                                                                   |
+| Run          | 52237972197                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 687825880f71d7583582e091a5a53d820673c6a6 (in the history of the built commit) |
+| Event commit | 41b8b97a2b0396c6936833916886a37411e9d181 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.28  |
+| epythet  | 0.2.36  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -332,14 +332,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.6, the same as the documented version.
+Latest release: 0.0.7, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/test2doc && cd test2doc
-git checkout 687825880f71d7583582e091a5a53d820673c6a6
-pip install "epythet==0.2.28"
+git checkout 41b8b97a2b0396c6936833916886a37411e9d181
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

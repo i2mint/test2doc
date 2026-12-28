@@ -5,7 +5,7 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-23 16:33 UTC** from commit <a href="https://github.com/i2mint/test2doc/commit/687825880f71d7583582e091a5a53d820673c6a6"><code>6878258</code></a> on branch <code>master</code>, for **test2doc 0.0.6** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-28 06:17 UTC** from commit <a href="https://github.com/i2mint/test2doc/commit/41b8b97a2b0396c6936833916886a37411e9d181"><code>41b8b97</code></a> on branch <code>master</code>, for **test2doc 0.0.7** (from <code>pyproject.toml</code>).
 
 :::{note}
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -15,7 +15,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/i2mint/test2doc/commit/687825880f71d7583582e091a5a53d820673c6a6"><code>687825880f71d7583582e091a5a53d820673c6a6</code></a> |
+| Commit | <a href="https://github.com/i2mint/test2doc/commit/41b8b97a2b0396c6936833916886a37411e9d181"><code>41b8b97a2b0396c6936833916886a37411e9d181</code></a> |
 | Branch | <code>master</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -26,15 +26,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>i2mint/test2doc</code> |
-| Run | <a href="https://github.com/i2mint/test2doc/actions/runs/51382799011">51382799011</a> |
+| Run | <a href="https://github.com/i2mint/test2doc/actions/runs/52237972197">52237972197</a> |
 | Ref | <code>refs/heads/master</code> |
-| Event commit | <code>687825880f71d7583582e091a5a53d820673c6a6</code> (in the history of the built commit) |
+| Event commit | <code>41b8b97a2b0396c6936833916886a37411e9d181</code> (in the history of the built commit) |
 
 ## Tools
 
 | | |
 |---|---|
-| epythet | 0.2.28 |
+| epythet | 0.2.36 |
 | Sphinx | 9.1.1 |
 | docutils | 0.22.4 |
 | Python | 3.12.16 |
@@ -53,14 +53,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/test2doc/0.0.6/">0.0.6</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/test2doc/0.0.7/">0.0.7</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/test2doc && cd test2doc
-git checkout 687825880f71d7583582e091a5a53d820673c6a6
-pip install "epythet==0.2.28"
+git checkout 41b8b97a2b0396c6936833916886a37411e9d181
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
