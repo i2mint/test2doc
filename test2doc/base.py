@@ -92,6 +92,11 @@ def _merge_line_sharing(sorted_intervals):
     return merged
 
 
+def _normalize_newlines(src: str) -> str:
+    """Match Python's physical lines without splitting on form feeds or U+2028."""
+    return src.replace("\r\n", "\n").replace("\r", "\n")
+
+
 def src_string_to_blocks(src_string: str):
     """Blocks of executable strings taken from ``src_string``: one per top-level
     statement, and one per run of lines between them (comments, blank lines).
@@ -99,31 +104,27 @@ def src_string_to_blocks(src_string: str):
     >>> src_string_to_blocks("x = 1\\nif x:\\n    y = 2\\n# done")
     ['x = 1', 'if x:\\n    y = 2', '# done']
     """
-    lines = src_string.splitlines()
-    if not lines:
+    lines = _normalize_newlines(src_string).split("\n")
+    # Keep the AST's line numbers and trim only the outer blank lines.
+    nonblank = (i for i, line in enumerate(lines) if line.strip(" \t\f"))
+    first = next(nonblank, None)
+    if first is None:
         return []
+    last = max(nonblank, default=first) + 1
     statement_lines = _merge_line_sharing(
         sorted(set(_top_level_line_coordinates(src_string)))
     )
-    # up to the last line that is not blank, so trailing blank lines add no block
-    last = max(
-        (i + 1 for i, line in enumerate(lines) if line.strip()),
-        default=len(lines),
+    intervals = _intervals_and_compliments(
+        statement_lines, min_bound=first, max_bound=last
     )
-    # filter out those intervals whose lower bound is higher than the upper bound
-    block_indices = list(
-        filter(
-            lambda x: x[0] < x[1],
-            _intervals_and_compliments(statement_lines, max_bound=last),
-        )
-    )
-    return list(line_blocks(lines, block_indices))
+    return list(line_blocks(lines, ((i, j) for i, j in intervals if i < j)))
 
 
 def _blocks_to_docs_lines(blocks: Blocks) -> StringGenerator:
     for block in blocks:
-        if block.strip().startswith("#"):
-            yield "text", block.strip()[1:]
+        if block.lstrip().startswith("#"):
+            for line in block.strip().split("\n"):
+                yield "text", line.lstrip().removeprefix("#").removeprefix(" ")
         else:
             yield "code", block
 
@@ -161,7 +162,18 @@ def code_to_src_string(code: Code) -> str:
         body_lines, _ = inspect.getsourcelines(code)
         code = "".join(body_lines[(first_line_of_body - 1) :])
     assert isinstance(code, str)
-    return inspect.cleandoc(code)
+    code = _normalize_newlines(code)
+    src_string = textwrap.dedent(code).strip("\n")
+    try:
+        ast_parse(src_string)
+    except IndentationError:
+        # A line at column 0 (the text of a multiline string, or only the first line)
+        # leaves no common margin: measure it on the other lines. The indented lines of
+        # such a string lose that margin too.
+        return inspect.cleandoc(code)
+    except SyntaxError:  # for the caller to find
+        pass
+    return src_string
 
 
 def code_to_docs(code: Code) -> str:
@@ -203,14 +215,11 @@ def are_all_valid_python_code(blocks: Blocks):
 
 def is_proper_partition(blocks: Blocks, src_string: str):
     """True if, and only if, the blocks can be assembled to make src_string"""
-    blocks = list(blocks)  # to make sure it has a size
-    # stripping out extremal spaces
-    blocks[0] = blocks[0].strip()
-    blocks[-1] = blocks[-1].strip()
-    src_string = src_string.strip()
-    return "\n".join(blocks) == src_string
+    joined = _normalize_newlines("\n".join(blocks))
+    return joined.strip() == _normalize_newlines(src_string).strip()
 
 
 def is_valid_blocks_of_src_string(blocks: Blocks, src_string: str):
-    """True, and only if, the blocks have valid python and"""
+    """Check that the blocks are valid Python and reconstruct the source."""
+    blocks = list(blocks)  # Both checks must see the same blocks, even for generators.
     return are_all_valid_python_code(blocks) and is_proper_partition(blocks, src_string)
