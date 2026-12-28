@@ -126,5 +126,9 @@ def test_flush_left_text_in_a_multiline_string():
     assert src in code_to_docs(_flush_left_text)
 
 
+def test_source_that_is_not_python_is_given_back():
+    assert code_to_src_string("x = (") == "x = ("
+
+
 def test_only_the_first_line_is_flush_left():
     assert code_to_src_string("x = 1\n    y = 2") == "x = 1\ny = 2"

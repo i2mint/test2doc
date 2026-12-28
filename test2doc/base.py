@@ -167,9 +167,12 @@ def code_to_src_string(code: Code) -> str:
     try:
         ast_parse(src_string)
     except IndentationError:
-        # a line at column 0 (the text of a multiline string, or only the first line)
-        # leaves no common margin: measure it on the other lines
+        # A line at column 0 (the text of a multiline string, or only the first line)
+        # leaves no common margin: measure it on the other lines. The indented lines of
+        # such a string lose that margin too.
         return inspect.cleandoc(code)
+    except SyntaxError:  # for the caller to find
+        pass
     return src_string
 
 
