@@ -112,3 +112,19 @@ def test_python_newlines(newline):
     blocks = src_string_to_blocks(src)
     assert blocks == ["x = 1", "y = 2"]
     assert is_valid_blocks_of_src_string(blocks, src)
+
+
+def _flush_left_text():
+    assert "a\nb\n" == """a
+b
+"""
+
+
+def test_flush_left_text_in_a_multiline_string():
+    src = '''assert "a\\nb\\n" == """a\nb\n"""'''
+    assert code_to_src_string(_flush_left_text) == src
+    assert src in code_to_docs(_flush_left_text)
+
+
+def test_only_the_first_line_is_flush_left():
+    assert code_to_src_string("x = 1\n    y = 2") == "x = 1\ny = 2"

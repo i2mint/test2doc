@@ -162,7 +162,15 @@ def code_to_src_string(code: Code) -> str:
         body_lines, _ = inspect.getsourcelines(code)
         code = "".join(body_lines[(first_line_of_body - 1) :])
     assert isinstance(code, str)
-    return textwrap.dedent(_normalize_newlines(code)).strip("\n")
+    code = _normalize_newlines(code)
+    src_string = textwrap.dedent(code).strip("\n")
+    try:
+        ast_parse(src_string)
+    except IndentationError:
+        # a line at column 0 (the text of a multiline string, or only the first line)
+        # leaves no common margin: measure it on the other lines
+        return inspect.cleandoc(code)
+    return src_string
 
 
 def code_to_docs(code: Code) -> str:
